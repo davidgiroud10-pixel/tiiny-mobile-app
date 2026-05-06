@@ -3,124 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mon Institut Pro</title>
+    <title>Une pause avec Sonia</title>
     <style>
-        :root { --ios-blue: #007AFF; --zen-green: #d4e1d1; --rose-soft: #f4dada; --bg: #f2f2f7; }
-        * { box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; }
+        :root { 
+            --ios-blue: #d4a373; /* Or brossé / Terracotta doux */
+            --zen-green: #e9edc9; /* Vert sauge très clair */
+            --rose-soft: #faedcd; /* Beige sable / Peau */
+            --bg: #fefae0; /* Crème de fond */
+            --accent: #ccd5ae; 
+            --text: #413d3d;
+        }
         
-        body { background: var(--bg); margin: 0; padding-bottom: 100px; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { background: var(--bg); margin: 0; padding-bottom: 120px; color: var(--text); }
 
-        /* Header style iOS */
+        /* Header Féminin */
         .header { 
-            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
-            position: sticky; top: 0; z-index: 100; padding: 12px;
-            border-bottom: 0.5px solid #c6c6c8; text-align: center;
+            background: white;
+            padding: 25px 10px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
-        h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -0.4px; }
-        #status-cloud { font-size: 10px; color: #2ecc71; font-weight: bold; margin-top: 3px; }
+        h1 { 
+            font-size: 14px; 
+            margin: 0; 
+            font-weight: 300; 
+            text-transform: uppercase; 
+            letter-spacing: 4px; 
+            color: #b08968;
+        }
+        .subtitle { 
+            font-size: 22px; 
+            color: #7f5539; 
+            font-weight: 700; 
+            font-family: 'Times New Roman', serif; /* Un peu plus chic */
+            margin-top: 5px; 
+        }
 
-        /* Bandeau des jours */
-        .date-strip { display: flex; justify-content: space-around; padding: 12px 5px; background: white; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .day-btn { text-align: center; width: 42px; padding: 8px 0; border-radius: 12px; font-size: 11px; color: #000; transition: 0.2s; }
-        .day-btn b { font-size: 16px; display: block; margin-top: 2px; }
-        .day-btn.active { background: var(--ios-blue); color: white; }
+        /* Outils de recherche */
+        .tools-bar { display: flex; gap: 10px; padding: 15px; }
+        .search-input { 
+            flex: 1; border: 1px solid #e6ccb2; background: white; 
+            padding: 12px; border-radius: 15px; font-size: 14px; outline: none; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .date-picker { 
+            border: 1px solid #e6ccb2; background: white; 
+            padding: 10px; border-radius: 15px; font-size: 14px; 
+            color: #7f5539; font-weight: bold;
+        }
 
-        /* Liste des créneaux */
-        .rdv-list { padding: 10px; }
+        #search-results { 
+            display: none; background: white; position: absolute; width: calc(100% - 30px); 
+            left: 15px; max-height: 300px; overflow-y: auto; z-index: 99; 
+            border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .search-item { padding: 15px; border-bottom: 1px solid #f9f9f9; font-size: 14px; }
+
+        /* Navigation jours */
+        .date-strip { display: flex; justify-content: space-around; padding: 10px; margin-bottom: 15px; }
+        .day-btn { 
+            text-align: center; width: 45px; padding: 10px 0; 
+            border-radius: 15px; font-size: 11px; color: #b08968; 
+            background: white; transition: 0.3s;
+        }
+        .day-btn b { font-size: 17px; display: block; color: #7f5539; }
+        .day-btn.active { background: #ddb892; color: white; transform: scale(1.1); }
+        .day-btn.active b { color: white; }
+
+        /* Cartes de RDV */
+        .rdv-list { padding: 0 15px; }
         .rdv-card { 
-            background: white; border-radius: 14px; margin-bottom: 8px; 
-            padding: 12px; display: flex; align-items: center; gap: 12px;
-            border: 0.5px solid #e5e5ea; transition: background 0.3s;
+            background: white; border-radius: 20px; margin-bottom: 12px; 
+            padding: 15px; display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 4px 10px rgba(127, 85, 57, 0.05);
+            border-left: 5px solid transparent;
         }
-        .time { font-size: 13px; font-weight: 700; color: #8e8e93; width: 45px; }
-        .content { flex: 1; }
+        .time { font-size: 13px; font-weight: 600; color: #b08968; width: 45px; }
         
-        .input-name { width: 100%; border: none; font-size: 16px; font-weight: 600; outline: none; background: transparent; color: #000; }
-        .input-price { width: 45px; border: none; background: #f2f2f7; border-radius: 8px; padding: 6px; text-align: center; font-weight: 700; font-size: 14px; }
-
-        /* Sélecteurs de couleur */
-        .type-dots { display: flex; flex-direction: column; gap: 8px; }
-        .dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
-        .bg-ongles { background: var(--rose-soft) !important; }
-        .bg-massage { background: var(--zen-green) !important; }
-        .bg-white { background: white !important; }
-
-        /* Barre de navigation basse */
-        .tab-bar { 
-            position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(20px); border-top: 0.5px solid #c6c6c8;
-            display: flex; justify-content: space-around; align-items: center; 
-            padding: 15px 10px 35px 10px;
+        .input-name { 
+            width: 100%; border: none; font-size: 16px; font-weight: 600; 
+            outline: none; background: transparent; color: #413d3d;
         }
-        .btn-nav { color: var(--ios-blue); font-size: 15px; font-weight: 500; border: none; background: none; }
-        .btn-save { background: var(--ios-blue); color: white; padding: 12px 35px; border-radius: 25px; font-weight: 700; border: none; font-size: 15px; box-shadow: 0 4px 12px rgba(0,122,255,0.3); }
+        .select-presta { 
+            width: 100%; border: none; font-size: 13px; color: #9c9c9c; 
+            background: #faf9f6; border-radius: 8px; padding: 5px; outline: none; margin-top: 5px;
+        }
+        .input-price { 
+            width: 50px; border: none; background: #ede0d4; 
+            border-radius: 10px; padding: 8px; text-align: center; 
+            font-weight: 700; font-size: 14px; color: #7f5539;
+        }
+
+        /* Sélecteurs Zen */
+        .type-dots { display: flex; flex-direction: column; gap: 8px; }
+        .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .bg-ongles { background: var(--rose-soft) !important; border-left-color: #e6ccb2 !important; }
+        .bg-massage { background: var(--zen-green) !important; border-left-color: #adc178 !important; }
+
+        /* Barre de menu basse */
+        .tab-bar { 
+            position: fixed; bottom: 0; width: 100%; background: white;
+            border-top: 1px solid #f2ebe3; display: flex; 
+            justify-content: space-around; align-items: center; padding: 15px 10px 40px; z-index: 100;
+        }
+        .btn-save { 
+            background: #7f5539; color: white; padding: 14px 50px; 
+            border-radius: 30px; font-weight: 700; border: none; 
+            font-size: 15px; letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(127, 85, 57, 0.2);
+        }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <h1>INSTITUT PRIVÉ</h1>
-        <div id="status-cloud">● SYNCHRONISÉ AU CLOUD</div>
+        <h1>Agenda Personnel</h1>
+        <div class="subtitle">Une pause avec Sonia</div>
+        <div id="status-cloud" style="color: #adc178; font-size: 10px; margin-top: 10px;">✨ Synchronisation active</div>
     </div>
 
+    <div class="tools-bar">
+        <input type="date" id="jump-date" class="date-picker" onchange="jumpToDate(this.value)">
+        <input type="text" class="search-input" id="search-client" placeholder="🔍 Rechercher une cliente..." oninput="searchClient(this.value)">
+    </div>
+
+    <div id="search-results"></div>
+
     <div class="date-strip" id="date-strip"></div>
-    <div class="rdv-list" id="rdv-list"></div>
+    <div id="rdv-list" class="rdv-list"></div>
 
     <div class="tab-bar">
-        <button class="btn-nav" onclick="changeWeek(-7)">◀ Préc.</button>
+        <button onclick="changeWeek(-7)" style="border:none;background:none;color:#b08968;">Précédent</button>
         <button class="btn-save" onclick="saveToCloud()">ENREGISTRER</button>
-        <button class="btn-nav" onclick="changeWeek(7)">Suiv. ▶</button>
+        <button onclick="changeWeek(7)" style="border:none;background:none;color:#b08968;">Suivant</button>
     </div>
 
     <script>
-        // Ton URL Firebase avec le fichier JSON à la fin
         const FIREBASE_URL = "https://institutbellemere-default-rtdb.europe-west1.firebasedatabase.app/appointments.json";
-        
         let selectedDate = new Date();
         let database = {};
 
-        // Charger les données depuis Google Firebase
+        const prestations = ["--- Choix du soin ---", "💅 Semi-Permanent", "💅 Pose Complète Gel", "💅 Remplissage", "💅 Nail Art Déco", "💆 Massage Dos (30min)", "💆 Massage Californien (1h)", "💆 Soin Visage Éclat", "✨ Autre rendez-vous"];
+
         async function loadFromCloud() {
             try {
                 const response = await fetch(FIREBASE_URL);
                 const data = await response.json();
                 if(data) database = data;
                 renderAll();
-            } catch (e) {
-                console.log("Erreur de chargement Cloud");
-                renderAll();
-            }
-        }
-
-        // Sauvegarder les données vers Google Firebase
-        async function saveToCloud() {
-            const dayId = selectedDate.toISOString().split('T')[0];
-            
-            // On récupère ce qui est écrit à l'écran pour le jour sélectionné
-            for(let h=8; h<=19; h++) {
-                const id = `slot-${dayId}-${h}`;
-                const card = document.getElementById(`n-${id}`).closest('.rdv-card');
-                
-                let color = "white";
-                if(card.classList.contains('bg-ongles')) color = "ongles";
-                if(card.classList.contains('bg-massage')) color = "massage";
-
-                database[id] = {
-                    n: document.getElementById(`n-${id}`).value,
-                    pr: document.getElementById(`pr-${id}`).value,
-                    c: color
-                };
-            }
-
-            try {
-                const response = await fetch(FIREBASE_URL, {
-                    method: 'PUT',
-                    body: JSON.stringify(database)
-                });
-                if(response.ok) alert("✨ Rendez-vous enregistrés !");
-            } catch(e) {
-                alert("Erreur de connexion internet");
-            }
+            } catch (e) { renderAll(); }
         }
 
         function renderAll() {
@@ -131,16 +166,13 @@
         function renderDateStrip() {
             const strip = document.getElementById('date-strip');
             strip.innerHTML = '';
-            
             let temp = new Date(selectedDate);
             temp.setDate(temp.getDate() - (temp.getDay() === 0 ? 6 : temp.getDay() - 1));
-
             for(let i=0; i<7; i++) {
-                const isSelected = temp.toDateString() === selectedDate.toDateString();
                 const d = new Date(temp);
                 const btn = document.createElement('div');
-                btn.className = `day-btn ${isSelected ? 'active' : ''}`;
-                btn.innerHTML = `${d.toLocaleDateString('fr-FR', {weekday: 'short'})}<b>${d.getDate()}</b>`;
+                btn.className = `day-btn ${d.toDateString() === selectedDate.toDateString() ? 'active' : ''}`;
+                btn.innerHTML = `${d.toLocaleDateString('fr-FR', {weekday:'short'})}<b>${d.getDate()}</b>`;
                 btn.onclick = () => { selectedDate = d; renderAll(); };
                 strip.appendChild(btn);
                 temp.setDate(temp.getDate() + 1);
@@ -151,45 +183,78 @@
             const list = document.getElementById('rdv-list');
             list.innerHTML = '';
             const dayId = selectedDate.toISOString().split('T')[0];
-
             for(let h=8; h<=19; h++) {
-                const id = `slot-${dayId}-${h}`;
-                const data = database[id] || {n:"", pr:"", c:"white"};
-
-                const card = document.createElement('div');
-                card.className = 'rdv-card';
-                if(data.c === "ongles") card.classList.add('bg-ongles');
-                if(data.c === "massage") card.classList.add('bg-massage');
-                
-                card.innerHTML = `
-                    <div class="time">${h}:00</div>
-                    <div class="content">
-                        <input type="text" class="input-name" id="n-${id}" placeholder="Cliente" value="${data.n}">
-                    </div>
-                    <input type="number" class="input-price" id="pr-${id}" placeholder="€" value="${data.pr}">
-                    <div class="type-dots">
-                        <div class="dot bg-ongles" onclick="updateColor('${id}', 'ongles')"></div>
-                        <div class="dot bg-massage" onclick="updateColor('${id}', 'massage')"></div>
-                        <div class="dot bg-white" onclick="updateColor('${id}', 'white')"></div>
-                    </div>
-                `;
-                list.appendChild(card);
+                for(let m of ['00', '30']) {
+                    const timeKey = `${h}h${m}`;
+                    const id = `slot-${dayId}-${timeKey}`;
+                    const data = database[id] || {n:"", p:"", pr:"", c:"white"};
+                    const card = document.createElement('div');
+                    card.className = 'rdv-card';
+                    if(data.c !== "white") card.classList.add(data.c === '#f4dada' ? 'bg-ongles' : 'bg-massage');
+                    
+                    let optionsHTML = prestations.map(p => `<option value="${p}" ${data.p === p ? 'selected' : ''}>${p}</option>`).join('');
+                    card.innerHTML = `
+                        <div class="time">${timeKey}</div>
+                        <div class="content">
+                            <input type="text" class="input-name" id="n-${id}" value="${data.n}" placeholder="Prénom de la cliente">
+                            <select class="select-presta" id="p-${id}">${optionsHTML}</select>
+                        </div>
+                        <input type="number" class="input-price" id="pr-${id}" value="${data.pr}" placeholder="€">
+                        <div class="type-dots">
+                            <div class="dot" style="background:#faedcd" onclick="updateColor('${id}', '#f4dada')"></div>
+                            <div class="dot" style="background:#e9edc9" onclick="updateColor('${id}', '#d4e1d1')"></div>
+                            <div class="dot" style="background:#fff" onclick="updateColor('${id}', 'white')"></div>
+                        </div>`;
+                    list.appendChild(card);
+                }
             }
         }
 
-        function updateColor(id, type) {
+        function updateColor(id, color) { 
             const card = document.getElementById(`n-${id}`).closest('.rdv-card');
             card.classList.remove('bg-ongles', 'bg-massage');
-            if(type === 'ongles') card.classList.add('bg-ongles');
-            if(type === 'massage') card.classList.add('bg-massage');
+            if(color === '#f4dada') card.classList.add('bg-ongles');
+            if(color === '#d4e1d1') card.classList.add('bg-massage');
         }
 
-        function changeWeek(days) {
-            selectedDate.setDate(selectedDate.getDate() + days);
-            renderAll();
+        function jumpToDate(dateStr) { if(dateStr) { selectedDate = new Date(dateStr); renderAll(); } }
+
+        function searchClient(query) {
+            const resDiv = document.getElementById('search-results');
+            if(query.length < 2) { resDiv.style.display = 'none'; return; }
+            resDiv.innerHTML = ''; resDiv.style.display = 'block';
+            Object.keys(database).forEach(id => {
+                const rdv = database[id];
+                if(rdv.n.toLowerCase().includes(query.toLowerCase())) {
+                    const parts = id.split('-');
+                    const dateRaw = `${parts[1]}-${parts[2]}-${parts[3]}`;
+                    const item = document.createElement('div');
+                    item.className = 'search-item';
+                    item.innerHTML = `🌸 <b>${new Date(dateRaw).toLocaleDateString('fr-FR')}</b> - ${parts[4]}<br>${rdv.n} : ${rdv.p}`;
+                    item.onclick = () => { selectedDate = new Date(dateRaw); renderAll(); resDiv.style.display = 'none'; document.getElementById('search-client').value = ''; };
+                    resDiv.appendChild(item);
+                }
+            });
         }
 
-        // Lancement au démarrage
+        async function saveToCloud() {
+            const dayId = selectedDate.toISOString().split('T')[0];
+            document.querySelectorAll('.rdv-card').forEach(card => {
+                const nameInput = card.querySelector('.input-name');
+                const id = nameInput.id.substring(2);
+                let color = "white";
+                if(card.classList.contains('bg-ongles')) color = '#f4dada';
+                if(card.classList.contains('bg-massage')) color = '#d4e1d1';
+
+                database[id] = { n: nameInput.value, p: card.querySelector('.select-presta').value, pr: card.querySelector('.input-price').value, c: color };
+            });
+            try {
+                await fetch(FIREBASE_URL, { method: 'PUT', body: JSON.stringify(database) });
+                alert("✨ Vos rendez-vous ont été bien enregistrés, Sonia.");
+            } catch(e) { alert("Petit souci de connexion..."); }
+        }
+
+        function changeWeek(n) { selectedDate.setDate(selectedDate.getDate() + n); renderAll(); }
         loadFromCloud();
     </script>
 </body>
